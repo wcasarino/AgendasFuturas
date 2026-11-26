@@ -3,6 +3,7 @@ import { Header } from './components/Header';
 import { FilterBar } from './components/FilterBar';
 import { TwoMonthCalendar } from './components/TwoMonthCalendar';
 import { DayDetailView } from './components/DayDetailView';
+import { TotalesView } from './components/TotalesView';
 import { FileUploadModal } from './components/FileUploadModal';
 import { ExportModal } from './components/ExportModal';
 import { FirebaseModal } from './components/FirebaseModal';
@@ -13,6 +14,7 @@ import { AgendaItem, FilterState, LecturaData, MonthCalendarData, DayAggregation
 import { generateSampleDataset } from './utils/sampleData';
 import { buildMonthCalendarGrid, SPANISH_MONTHS, getNextMonth, getPrevMonth } from './utils/dateUtils';
 import { downloadSampleExcel, ParseResult } from './utils/excelParser';
+import { exportCalendarsToPDF } from './utils/exportUtils';
 import {
   saveExcelSheetsToFirebase,
   loadDatasetToPCMemory,
@@ -52,6 +54,9 @@ export default function App() {
     profesional: '',
     search: '',
   });
+
+  // Active dashboard tab ('calendarios' | 'totales')
+  const [activeTab, setActiveTab] = useState<'calendarios' | 'totales'>('calendarios');
 
   // Selected date for day drilldown (YYYY-MM-DD) - starts on the Lectura date
   const [selectedDate, setSelectedDate] = useState<string | null>(initialData.lectura.fecha);
@@ -420,6 +425,17 @@ export default function App() {
       .filter(item => item.turnos > 0);
   }, [allAgendas, filters.dpto, filters.caps, filters.canal, filters.incluyeTodos, filters.especialidad, filters.profesional]);
 
+  // Agendas for Totales board (filtered by DPTO, CAPS, Especialidad, Profesional across all 4 channels)
+  const totalesAgendas = useMemo(() => {
+    return allAgendas.filter(item => {
+      if (filters.dpto && item.dpto !== filters.dpto) return false;
+      if (filters.caps && item.caps !== filters.caps) return false;
+      if (filters.especialidad && item.especialidad !== filters.especialidad) return false;
+      if (filters.profesional && item.profesional !== filters.profesional) return false;
+      return (item.todos || 0) + (item.soloH || 0) + (item.bot || 0) + (item.call || 0) > 0;
+    });
+  }, [allAgendas, filters.dpto, filters.caps, filters.especialidad, filters.profesional]);
+
   // Aggregate turnos by date string from filteredAgendas (calendar reacts to active filters)
   const turnosByDateMap = useMemo(() => {
     const map = new Map<string, {
@@ -624,6 +640,8 @@ export default function App() {
         onOpenExport={() => setIsExportModalOpen(true)}
         onRefreshGoogleSheet={handleRefreshGoogleSheet}
         isFetchingGoogleSheet={isFetchingGoogleSheet}
+        activeTab={activeTab}
+        onSelectTab={setActiveTab}
       />
 
       {/* Main Content Area */}
@@ -651,7 +669,7 @@ export default function App() {
           </div>
         )}
 
-        {/* Filter Controls Bar */}
+        {/* Filter Controls Bar (Shared by Calendarios and Totales) */}
         <FilterBar
           filters={filters}
           onFilterChange={handleFilterChange}
@@ -659,47 +677,72 @@ export default function App() {
           allAgendas={allAgendas}
           filteredAgendasCount={filteredAgendas.length}
           totalFilteredTurnos={totalFilteredTurnos}
+          activeTab={activeTab}
         />
 
-        {/* Two-Month Calendars View */}
-        <TwoMonthCalendar
-          month1={month1Data}
-          month2={month2Data}
-          lecturaDateIso={lectura.fecha}
-          selectedDate={selectedDate}
-          onSelectDate={dateStr => {
-            setSelectedDate(dateStr);
-            if (dateStr) {
-              // Smooth scroll to detail table
-              const el = document.getElementById('day-detail-section');
-              if (el) el.scrollIntoView({ behavior: 'smooth' });
-            }
-          }}
-          onPrevMonths={() => setMonthOffset(prev => prev - 2)}
-          onNextMonths={() => setMonthOffset(prev => prev + 2)}
-          onResetToLecturaMonth={() => {
-            setMonthOffset(0);
-            setSelectedDate(lectura.fecha);
-          }}
-          isCustomOffset={monthOffset !== 0}
-          activeCanal={`${filters.canal || 'Sólo H.'}${
-            filters.incluyeTodos && ['Sólo H.', 'Solo H.', 'Bot', 'Call'].includes(filters.canal || '')
-              ? ' (+ Todos)'
-              : ''
-          }`}
-        />
+        {activeTab === 'calendarios' ? (
+          <>
+            {/* Two-Month Calendars View */}
+            <TwoMonthCalendar
+              month1={month1Data}
+              month2={month2Data}
+              lecturaDateIso={lectura.fecha}
+              selectedDate={selectedDate}
+              onSelectDate={dateStr => {
+                setSelectedDate(dateStr);
+                if (dateStr) {
+                  // Smooth scroll to detail table
+                  const el = document.getElementById('day-detail-section');
+                  if (el) el.scrollIntoView({ behavior: 'smooth' });
+                }
+              }}
+              onPrevMonths={() => setMonthOffset(prev => prev - 2)}
+              onNextMonths={() => setMonthOffset(prev => prev + 2)}
+              onResetToLecturaMonth={() => {
+                setMonthOffset(0);
+                setSelectedDate(lectura.fecha);
+              }}
+              isCustomOffset={monthOffset !== 0}
+              activeCanal={`${filters.canal || 'Sólo H.'}${
+                filters.incluyeTodos && ['Sólo H.', 'Solo H.', 'Bot', 'Call'].includes(filters.canal || '')
+                  ? ' (+ Todos)'
+                  : ''
+              }`}
+              onExportPDF={() =>
+                exportCalendarsToPDF({
+                  month1: month1Data,
+                  month2: month2Data,
+                  lectura,
+                  filters,
+                  activeCanal: `${filters.canal || 'Sólo H.'}${
+                    filters.incluyeTodos && ['Sólo H.', 'Solo H.', 'Bot', 'Call'].includes(filters.canal || '')
+                      ? ' (+ Todos)'
+                      : ''
+                  }`,
+                })
+              }
+            />
 
-        {/* Detailed Drilldown Table */}
-        <DayDetailView
-          selectedDate={selectedDate}
-          items={selectedDayItems}
-          allFilteredItems={filteredAgendas}
-          allDayItems={selectedAllDayItems}
-          lectura={lectura}
-          filters={filters}
-          onClearDateSelection={() => setSelectedDate(null)}
-          onResetFilters={handleResetFilters}
-        />
+            {/* Detailed Drilldown Table */}
+            <DayDetailView
+              selectedDate={selectedDate}
+              items={selectedDayItems}
+              allFilteredItems={filteredAgendas}
+              allDayItems={selectedAllDayItems}
+              lectura={lectura}
+              filters={filters}
+              onClearDateSelection={() => setSelectedDate(null)}
+              onResetFilters={handleResetFilters}
+            />
+          </>
+        ) : (
+          <TotalesView
+            agendas={totalesAgendas}
+            lectura={lectura}
+            filters={filters}
+            onResetFilters={handleResetFilters}
+          />
+        )}
 
       </main>
 

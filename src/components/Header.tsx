@@ -25,6 +25,8 @@ interface HeaderProps {
   lastGoogleSheetSync?: string | null;
   isAdminAuthenticated?: boolean;
   onLockAdmin?: () => void;
+  activeTab: 'calendarios' | 'totales';
+  onSelectTab: (tab: 'calendarios' | 'totales') => void;
 }
 
 export const Header: React.FC<HeaderProps> = ({
@@ -32,40 +34,68 @@ export const Header: React.FC<HeaderProps> = ({
   onOpenExport,
   onRefreshGoogleSheet,
   isFetchingGoogleSheet,
+  activeTab,
+  onSelectTab,
 }) => {
   return (
     <header className="bg-white border-b border-slate-200 sticky top-0 z-30 shadow-xs">
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-3.5">
-        <div className="flex flex-col md:flex-row md:items-center md:justify-between gap-4">
+        <div className="grid grid-cols-1 md:grid-cols-[auto_1fr_auto] lg:grid-cols-[1fr_auto_1fr] items-center gap-3 lg:gap-4">
           
-          {/* Brand & File Info */}
-          <div className="flex items-center gap-3">
+          {/* Left: Brand Icon (desktop/tablet) */}
+          <div className="hidden md:flex items-center justify-self-start">
             <div className="w-11 h-11 rounded-xl bg-gradient-to-br from-emerald-600 to-teal-700 flex items-center justify-center text-white shadow-md shadow-emerald-500/20 shrink-0">
               <Calendar className="w-6 h-6" />
             </div>
-            <div>
-              <div className="flex items-center gap-2.5 flex-wrap">
-                <h1 className="text-xl font-bold text-slate-900 tracking-tight">
-                  Agendas a 30 Días
-                </h1>
-                <span className="inline-flex items-center text-xs font-semibold text-emerald-800 bg-emerald-50 px-2.5 py-0.5 rounded-md border border-emerald-200 shadow-2xs">
-                  Desarrollado por Ing. Walter Casarino
-                </span>
-              </div>
+          </div>
 
-              <div className="flex items-center gap-3 text-xs text-slate-500 mt-0.5 flex-wrap">
-                <span className="inline-flex items-center gap-1.5 text-slate-700 font-medium">
-                  Fecha Lectura (Hoja Lectura):{' '}
-                  <strong className="text-emerald-800 bg-emerald-50 px-2 py-0.5 rounded font-mono font-bold border border-emerald-200">
-                    {lectura.fechaOriginal}
-                  </strong>
-                </span>
+          {/* Center: Board Switcher + Developer Credit & Date */}
+          <div className="flex flex-col items-center justify-self-center text-center">
+            <div className="flex items-center justify-center gap-3">
+              <div className="md:hidden w-9 h-9 rounded-xl bg-gradient-to-br from-emerald-600 to-teal-700 flex items-center justify-center text-white shadow-md shadow-emerald-500/20 shrink-0">
+                <Calendar className="w-5 h-5" />
               </div>
+              <nav aria-label="Tableros" className="flex items-center justify-center gap-3 sm:gap-4 flex-wrap">
+                <button
+                  id="tab-calendarios"
+                  type="button"
+                  onClick={() => onSelectTab('calendarios')}
+                  className={`text-xl tracking-tight transition-all cursor-pointer pb-0.5 ${
+                    activeTab === 'calendarios'
+                      ? 'font-bold text-slate-900 underline decoration-emerald-600 decoration-2 underline-offset-4'
+                      : 'font-semibold text-slate-400 hover:text-slate-700'
+                  }`}
+                >
+                  Calendarios
+                </button>
+                <span className="text-slate-300 select-none text-lg font-light" aria-hidden="true">/</span>
+                <button
+                  id="tab-totales"
+                  type="button"
+                  onClick={() => onSelectTab('totales')}
+                  className={`text-xl tracking-tight transition-all cursor-pointer pb-0.5 ${
+                    activeTab === 'totales'
+                      ? 'font-bold text-slate-900 underline decoration-emerald-600 decoration-2 underline-offset-4'
+                      : 'font-semibold text-slate-400 hover:text-slate-700'
+                  }`}
+                >
+                  Totales
+                </button>
+              </nav>
+            </div>
+
+            <div className="flex items-center justify-center gap-2.5 text-xs mt-1 flex-wrap">
+              <span className="inline-flex items-center text-xs font-semibold text-emerald-800 bg-emerald-50 px-2.5 py-0.5 rounded-md border border-emerald-200 shadow-2xs">
+                Desarrollado por Ing. Walter Casarino
+              </span>
+              <strong className="text-emerald-800 bg-emerald-50 px-2 py-0.5 rounded font-mono font-bold border border-emerald-200">
+                {lectura.fechaOriginal}
+              </strong>
             </div>
           </div>
 
-          {/* Action Buttons */}
-          <div className="flex items-center gap-2 flex-wrap">
+          {/* Right: Action Buttons */}
+          <div className="flex items-center justify-center md:justify-self-end gap-2 flex-wrap">
             {/* Primary Action: Refresh from Google Sheets */}
             <button
               id="btn-refresh-google-sheet"

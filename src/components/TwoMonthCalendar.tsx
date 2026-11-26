@@ -1,5 +1,5 @@
 import React from 'react';
-import { Bookmark, Calendar as CalendarIcon } from 'lucide-react';
+import { Bookmark, Calendar as CalendarIcon, FileText } from 'lucide-react';
 import { MonthCalendarData } from '../types';
 import { SPANISH_DAYS_SHORT } from '../utils/dateUtils';
 
@@ -14,6 +14,7 @@ interface TwoMonthCalendarProps {
   onResetToLecturaMonth?: () => void;
   isCustomOffset?: boolean;
   activeCanal?: string;
+  onExportPDF?: () => void;
 }
 
 export const TwoMonthCalendar: React.FC<TwoMonthCalendarProps> = ({
@@ -23,6 +24,7 @@ export const TwoMonthCalendar: React.FC<TwoMonthCalendarProps> = ({
   selectedDate,
   onSelectDate,
   activeCanal = 'Todos',
+  onExportPDF,
 }) => {
   return (
     <div className="bg-white rounded-2xl border border-slate-200/90 shadow-sm p-3.5 sm:p-5 mb-5">
@@ -81,6 +83,19 @@ export const TwoMonthCalendar: React.FC<TwoMonthCalendarProps> = ({
               className="text-[11px] font-semibold text-blue-600 hover:text-blue-800 underline ml-1 cursor-pointer"
             >
               Quitar selección
+            </button>
+          )}
+
+          {onExportPDF && (
+            <button
+              id="btn-export-calendars-pdf"
+              type="button"
+              onClick={onExportPDF}
+              title="Exportar los calendarios a PDF"
+              className="inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-semibold text-rose-800 bg-rose-50 hover:bg-rose-100 border border-rose-200 rounded-lg transition-colors cursor-pointer"
+            >
+              <FileText className="w-3.5 h-3.5 text-rose-600" />
+              <span>Exportar PDF</span>
             </button>
           )}
         </div>

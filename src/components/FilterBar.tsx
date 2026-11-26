@@ -9,6 +9,7 @@ interface FilterBarProps {
   allAgendas: AgendaItem[];
   filteredAgendasCount: number;
   totalFilteredTurnos: number;
+  activeTab?: 'calendarios' | 'totales';
 }
 
 // Helper to calculate turnos for an item according to the active Canal and optional incluyeTodos
@@ -36,15 +37,15 @@ export const FilterBar: React.FC<FilterBarProps> = ({
   onFilterChange,
   onResetFilters,
   allAgendas,
-  filteredAgendasCount,
-  totalFilteredTurnos,
+  activeTab = 'calendarios',
 }) => {
   // Helper to filter agendas with current filters, ignoring specified keys
-  // CRITICAL: only considers rows that have turnos > 0 in the corresponding CANAL
+  // In Calendarios: only considers rows with turnos > 0 in the active CANAL.
+  // In Totales: considers rows with turnos > 0 across any of the 4 channels.
   const getFiltered = React.useCallback(
     (ignoredKeys: (keyof FilterState)[] = []): AgendaItem[] => {
-      const activeCanal = filters.canal || 'Sólo H.';
-      const incluyeTodos = Boolean(filters.incluyeTodos);
+      const activeCanal = activeTab === 'totales' ? 'Todos los Canales' : (filters.canal || 'Sólo H.');
+      const incluyeTodos = activeTab === 'totales' ? false : Boolean(filters.incluyeTodos);
 
       return allAgendas.filter(item => {
         // Must have > 0 turnos in the active Canal
@@ -75,7 +76,7 @@ export const FilterBar: React.FC<FilterBarProps> = ({
         return true;
       });
     },
-    [allAgendas, filters]
+    [allAgendas, filters, activeTab]
   );
 
   // Extract unique sorted options from matching agendas in cascade
@@ -123,8 +124,8 @@ export const FilterBar: React.FC<FilterBarProps> = ({
       }
     }
 
-    const targetCanal = merged.canal || 'Sólo H.';
-    const targetIncluyeTodos = Boolean(merged.incluyeTodos);
+    const targetCanal = activeTab === 'totales' ? 'Todos los Canales' : (merged.canal || 'Sólo H.');
+    const targetIncluyeTodos = activeTab === 'totales' ? false : Boolean(merged.incluyeTodos);
 
     // 2. Validate DPTO has turnos > 0 in this channel
     if (merged.dpto) {
