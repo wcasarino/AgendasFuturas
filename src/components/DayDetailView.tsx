@@ -39,6 +39,11 @@ interface GroupedRow {
   totalA: number;
   totalL: number;
   totalRow: number;
+  // Suma A + L por canal (CANAL)
+  canalT: number;
+  canalH: number;
+  canalB: number;
+  canalC: number;
 }
 
 type SortField =
@@ -56,7 +61,11 @@ type SortField =
   | 'callL'
   | 'totalA'
   | 'totalL'
-  | 'totalRow';
+  | 'totalRow'
+  | 'canalT'
+  | 'canalH'
+  | 'canalB'
+  | 'canalC';
 
 export const DayDetailView: React.FC<DayDetailViewProps> = ({
   selectedDate,
@@ -108,6 +117,10 @@ export const DayDetailView: React.FC<DayDetailViewProps> = ({
           totalA: 0,
           totalL: 0,
           totalRow: 0,
+          canalT: 0,
+          canalH: 0,
+          canalB: 0,
+          canalC: 0,
         };
         map.set(groupKey, row);
       }
@@ -150,6 +163,12 @@ export const DayDetailView: React.FC<DayDetailViewProps> = ({
     }
 
     const allGrouped = Array.from(map.values());
+    allGrouped.forEach(row => {
+      row.canalT = row.todosA + row.todosL;
+      row.canalH = row.soloHA + row.soloHL;
+      row.canalB = row.botA + row.botL;
+      row.canalC = row.callA + row.callL;
+    });
     return allGrouped.filter(row => {
       switch (filters.canal) {
         case 'Sólo H.':
@@ -529,8 +548,13 @@ export const DayDetailView: React.FC<DayDetailViewProps> = ({
               </th>
 
               {/* Total Row */}
-              <th colSpan={2} className="py-2 px-2 text-center bg-blue-100/70 font-black text-blue-900">
+              <th colSpan={3} className="py-2 px-2 text-center bg-blue-100/70 border-r border-slate-300 font-black text-blue-900">
                 Total Fila
+              </th>
+
+              {/* CANAL (Suma A + L por canal) */}
+              <th colSpan={4} className="py-2 px-2 text-center bg-rose-100/90 font-black text-rose-950">
+                CANAL
               </th>
             </tr>
 
@@ -600,7 +624,7 @@ export const DayDetailView: React.FC<DayDetailViewProps> = ({
                 L
               </th>
 
-              {/* Total A / L */}
+              {/* Total A / L / Tot */}
               <th
                 onClick={() => handleSort('totalA')}
                 title="Total Asignados"
@@ -611,9 +635,46 @@ export const DayDetailView: React.FC<DayDetailViewProps> = ({
               <th
                 onClick={() => handleSort('totalL')}
                 title="Total Libres"
-                className="py-1 px-2 cursor-pointer hover:bg-emerald-100/80 text-emerald-900 bg-emerald-100/40 font-extrabold"
+                className="py-1 px-2 cursor-pointer hover:bg-emerald-100/80 text-emerald-900 bg-emerald-100/40 border-r border-slate-200 font-extrabold"
               >
                 L
+              </th>
+              <th
+                onClick={() => handleSort('totalRow')}
+                title="Total Fila (A + L)"
+                className="py-1 px-2.5 cursor-pointer hover:bg-indigo-200/80 text-indigo-950 bg-indigo-100/80 border-r border-slate-300 font-black"
+              >
+                Tot
+              </th>
+
+              {/* CANAL: T, H, B, C */}
+              <th
+                onClick={() => handleSort('canalT')}
+                title="Todos (A + L)"
+                className="py-1 px-2.5 cursor-pointer hover:bg-rose-200/80 text-rose-950 bg-rose-100/80 border-r border-rose-200 font-black"
+              >
+                T
+              </th>
+              <th
+                onClick={() => handleSort('canalH')}
+                title="Sólo H. (A + L)"
+                className="py-1 px-2.5 cursor-pointer hover:bg-rose-200/80 text-rose-950 bg-rose-100/80 border-r border-rose-200 font-black"
+              >
+                H
+              </th>
+              <th
+                onClick={() => handleSort('canalB')}
+                title="Bot (A + L)"
+                className="py-1 px-2.5 cursor-pointer hover:bg-rose-200/80 text-rose-950 bg-rose-100/80 border-r border-rose-200 font-black"
+              >
+                B
+              </th>
+              <th
+                onClick={() => handleSort('canalC')}
+                title="Call (A + L)"
+                className="py-1 px-2.5 cursor-pointer hover:bg-rose-200/80 text-rose-950 bg-rose-100/80 font-black"
+              >
+                C
               </th>
             </tr>
           </thead>
@@ -621,7 +682,7 @@ export const DayDetailView: React.FC<DayDetailViewProps> = ({
           <tbody className="divide-y divide-slate-100">
             {paginatedRows.length === 0 ? (
               <tr>
-                <td colSpan={isSingleDay ? 13 : 14} className="py-8 text-center text-slate-500">
+                <td colSpan={isSingleDay ? 18 : 19} className="py-8 text-center text-slate-500">
                   {isSingleDay && allDayItems && allDayItems.length > 0 ? (
                     <div className="max-w-md mx-auto p-4 bg-blue-50/80 border border-blue-200 rounded-xl text-blue-950 text-center">
                       <p className="font-bold text-xs mb-1">
@@ -734,10 +795,45 @@ export const DayDetailView: React.FC<DayDetailViewProps> = ({
                   </td>
 
                   {/* Total Fila L */}
-                  <td className={`py-2 px-2 text-center font-black text-xs ${
+                  <td className={`py-2 px-2 text-center border-r border-slate-100 font-black text-xs ${
                     row.totalL > 0 ? 'text-emerald-800 bg-emerald-50/60' : 'text-slate-300'
                   }`}>
                     {row.totalL}
+                  </td>
+
+                  {/* Total Fila Tot (A + L) */}
+                  <td className={`py-2 px-2.5 text-center border-r border-slate-300 font-black text-xs ${
+                    row.totalA + row.totalL > 0 ? 'text-indigo-950 bg-indigo-100/65' : 'text-slate-300'
+                  }`}>
+                    {row.totalA + row.totalL}
+                  </td>
+
+                  {/* CANAL: T (Todos A + L) */}
+                  <td className={`py-2 px-2.5 text-center border-r border-rose-200/70 font-black text-xs ${
+                    row.canalT > 0 ? 'text-rose-950 bg-rose-100/65' : 'text-slate-300'
+                  }`}>
+                    {row.canalT}
+                  </td>
+
+                  {/* CANAL: H (Sólo H. A + L) */}
+                  <td className={`py-2 px-2.5 text-center border-r border-rose-200/70 font-black text-xs ${
+                    row.canalH > 0 ? 'text-rose-950 bg-rose-100/65' : 'text-slate-300'
+                  }`}>
+                    {row.canalH}
+                  </td>
+
+                  {/* CANAL: B (Bot A + L) */}
+                  <td className={`py-2 px-2.5 text-center border-r border-rose-200/70 font-black text-xs ${
+                    row.canalB > 0 ? 'text-rose-950 bg-rose-100/65' : 'text-slate-300'
+                  }`}>
+                    {row.canalB}
+                  </td>
+
+                  {/* CANAL: C (Call A + L) */}
+                  <td className={`py-2 px-2.5 text-center font-black text-xs ${
+                    row.canalC > 0 ? 'text-rose-950 bg-rose-100/65' : 'text-slate-300'
+                  }`}>
+                    {row.canalC}
                   </td>
                 </tr>
               ))
@@ -780,11 +876,27 @@ export const DayDetailView: React.FC<DayDetailViewProps> = ({
                   {globalSummary.callL}
                 </td>
                 {/* Total */}
-                <td className="py-2 px-2 text-center text-amber-900 bg-amber-100/60 font-black">
+                <td className="py-2 px-2 text-center text-amber-900 bg-amber-100/60 border-r border-slate-200 font-black">
                   {globalSummary.totalA}
                 </td>
-                <td className="py-2 px-2 text-center text-emerald-900 bg-emerald-100/60 font-black">
+                <td className="py-2 px-2 text-center text-emerald-900 bg-emerald-100/60 border-r border-slate-200 font-black">
                   {globalSummary.totalL}
+                </td>
+                <td className="py-2 px-2.5 text-center text-indigo-950 bg-indigo-200/75 border-r border-slate-300 font-black">
+                  {globalSummary.totalGlobal}
+                </td>
+                {/* CANAL totals (A + L por canal) */}
+                <td className="py-2 px-2.5 text-center text-rose-950 bg-rose-200/75 border-r border-rose-300/70 font-black">
+                  {globalSummary.todosA + globalSummary.todosL}
+                </td>
+                <td className="py-2 px-2.5 text-center text-rose-950 bg-rose-200/75 border-r border-rose-300/70 font-black">
+                  {globalSummary.soloHA + globalSummary.soloHL}
+                </td>
+                <td className="py-2 px-2.5 text-center text-rose-950 bg-rose-200/75 border-r border-rose-300/70 font-black">
+                  {globalSummary.botA + globalSummary.botL}
+                </td>
+                <td className="py-2 px-2.5 text-center text-rose-950 bg-rose-200/75 font-black">
+                  {globalSummary.callA + globalSummary.callL}
                 </td>
               </tr>
             </tfoot>
