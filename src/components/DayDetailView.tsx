@@ -43,6 +43,7 @@ interface GroupedRow {
 
 type SortField =
   | 'caps'
+  | 'fecha'
   | 'especialidad'
   | 'profesional'
   | 'todosA'
@@ -246,8 +247,11 @@ export const DayDetailView: React.FC<DayDetailViewProps> = ({
       setSortAsc(!sortAsc);
     } else {
       setSortField(field);
-      setSortAsc(false); // Default desc for numbers
+      setSortAsc(
+        field === 'fecha' || field === 'caps' || field === 'especialidad' || field === 'profesional'
+      );
     }
+    setCurrentPage(1);
   };
 
   const handleExportDayExcel = () => {
@@ -449,8 +453,15 @@ export const DayDetailView: React.FC<DayDetailViewProps> = ({
               </th>
 
               {!isSingleDay && (
-                <th rowSpan={2} className="py-2.5 px-3 border-r border-slate-200 align-middle">
-                  <span>Fecha</span>
+                <th
+                  rowSpan={2}
+                  onClick={() => handleSort('fecha')}
+                  className="py-2.5 px-3 cursor-pointer hover:bg-slate-200/70 transition-colors border-r border-slate-200 align-middle"
+                >
+                  <div className="flex items-center gap-1">
+                    <span>Fecha</span>
+                    {sortField === 'fecha' && (sortAsc ? <ChevronUp className="w-3 h-3" /> : <ChevronDown className="w-3 h-3" />)}
+                  </div>
                 </th>
               )}
 
