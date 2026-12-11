@@ -761,14 +761,13 @@ export function exportTotalesChartsToPDF(
       doc.setFontSize(6.2);
       doc.setTextColor(148, 163, 184);
       doc.text('Canal', legX, legY);
-      doc.text('Prom/d', legX + legW * 0.36, legY, { align: 'right' });
-      doc.text('Total', legX + legW * 0.52, legY, { align: 'right' });
+      doc.text('Prom/d', legX + legW * 0.35, legY, { align: 'right' });
+      doc.text('Total', legX + legW * 0.50, legY, { align: 'right' });
+      doc.text('%', legX + legW * 0.63, legY, { align: 'right' });
       doc.setTextColor(180, 83, 9);
-      doc.text('Asig.', legX + legW * 0.69, legY, { align: 'right' });
+      doc.text('Asig.', legX + legW * 0.82, legY, { align: 'right' });
       doc.setTextColor(4, 120, 87);
-      doc.text('Libres', legX + legW * 0.86, legY, { align: 'right' });
-      doc.setTextColor(148, 163, 184);
-      doc.text('%', legX + legW, legY, { align: 'right' });
+      doc.text('Libres', legX + legW, legY, { align: 'right' });
       legY += 4.5;
     } else {
       legY += 4;
@@ -792,15 +791,15 @@ export function exportTotalesChartsToPDF(
       if (chart.showDailyAvg) {
         doc.setFont('helvetica', 'bold');
         doc.setTextColor(71, 85, 105);
-        doc.text((s.dailyAvg ?? 0).toLocaleString('es-AR'), legX + legW * 0.36, legY, { align: 'right' });
+        doc.text((s.dailyAvg ?? 0).toLocaleString('es-AR'), legX + legW * 0.35, legY, { align: 'right' });
         doc.setTextColor(r, g, b);
-        doc.text(s.value.toLocaleString('es-AR'), legX + legW * 0.52, legY, { align: 'right' });
-        doc.setTextColor(180, 83, 9);
-        doc.text((s.asignados ?? 0).toLocaleString('es-AR'), legX + legW * 0.69, legY, { align: 'right' });
-        doc.setTextColor(4, 120, 87);
-        doc.text((s.libres ?? 0).toLocaleString('es-AR'), legX + legW * 0.86, legY, { align: 'right' });
+        doc.text(s.value.toLocaleString('es-AR'), legX + legW * 0.50, legY, { align: 'right' });
         doc.setTextColor(15, 23, 42);
-        doc.text(s.pctText, legX + legW, legY, { align: 'right' });
+        doc.text(s.pctText, legX + legW * 0.63, legY, { align: 'right' });
+        doc.setTextColor(180, 83, 9);
+        doc.text((s.asignados ?? 0).toLocaleString('es-AR'), legX + legW * 0.82, legY, { align: 'right' });
+        doc.setTextColor(4, 120, 87);
+        doc.text((s.libres ?? 0).toLocaleString('es-AR'), legX + legW, legY, { align: 'right' });
       } else {
         doc.setFont('helvetica', 'bold');
         doc.setTextColor(r, g, b);

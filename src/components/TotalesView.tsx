@@ -275,13 +275,13 @@ const PieChartCard: React.FC<PieCardProps> = ({
         {/* Structured Legend */}
         <div className={`w-full flex-1 space-y-1.5 ${showDailyAvgInLegend ? 'overflow-x-auto' : ''}`}>
           {showDailyAvgInLegend && (
-            <div className="grid grid-cols-[minmax(62px,1fr)_48px_48px_56px_44px_38px] items-center gap-1.5 px-2.5 pb-1 text-[9.5px] font-bold uppercase tracking-wider text-slate-400 min-w-[324px]">
+            <div className="grid grid-cols-[minmax(62px,1fr)_48px_48px_38px_56px_44px] items-center gap-1.5 px-2.5 pb-1 text-[9.5px] font-bold uppercase tracking-wider text-slate-400 min-w-[324px]">
               <span>Canal</span>
               <span className="text-right">Prom/día</span>
               <span className="text-right">Total</span>
+              <span className="text-right">%</span>
               <span className="text-right text-amber-600/90">Asignados</span>
               <span className="text-right text-emerald-600/90">Libres</span>
-              <span className="text-right">%</span>
             </div>
           )}
           {computedSlices.map(slice => {
@@ -292,7 +292,7 @@ const PieChartCard: React.FC<PieCardProps> = ({
                   key={slice.id}
                   onMouseEnter={() => setHoveredId(slice.id)}
                   onMouseLeave={() => setHoveredId(null)}
-                  className={`grid grid-cols-[minmax(62px,1fr)_48px_48px_56px_44px_38px] items-center gap-1.5 px-2.5 py-1.5 rounded-lg border transition-all cursor-default tabular-nums min-w-[324px] ${
+                  className={`grid grid-cols-[minmax(62px,1fr)_48px_48px_38px_56px_44px] items-center gap-1.5 px-2.5 py-1.5 rounded-lg border transition-all cursor-default tabular-nums min-w-[324px] ${
                     isHovered
                       ? `${slice.bgClass} border-slate-300 shadow-2xs`
                       : 'bg-slate-50/70 border-slate-100 hover:border-slate-200'
@@ -317,6 +317,12 @@ const PieChartCard: React.FC<PieCardProps> = ({
                     {slice.value.toLocaleString('es-AR')}
                   </span>
                   <span
+                    className={`text-[11px] font-black px-1.5 py-0.5 rounded text-right justify-self-end ${slice.bgClass} ${slice.textClass}`}
+                    title="Porcentaje"
+                  >
+                    {slice.pctText}
+                  </span>
+                  <span
                     className="text-xs font-bold text-amber-700 text-right"
                     title="Asignados"
                   >
@@ -327,12 +333,6 @@ const PieChartCard: React.FC<PieCardProps> = ({
                     title="Libres"
                   >
                     {(slice.libres ?? 0).toLocaleString('es-AR')}
-                  </span>
-                  <span
-                    className={`text-[11px] font-black px-1.5 py-0.5 rounded text-right justify-self-end ${slice.bgClass} ${slice.textClass}`}
-                    title="Porcentaje"
-                  >
-                    {slice.pctText}
                   </span>
                 </div>
               );
