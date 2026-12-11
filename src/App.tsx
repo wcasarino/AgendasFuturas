@@ -708,6 +708,7 @@ export default function App() {
                   ? ' (+ Todos)'
                   : ''
               }`}
+              channelSummaryAgendas={totalesAgendas}
               onExportPDF={() =>
                 exportCalendarsToPDF({
                   month1: month1Data,

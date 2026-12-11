@@ -1,6 +1,6 @@
-import React from 'react';
+import React, { useMemo } from 'react';
 import { Bookmark, Calendar as CalendarIcon, FileText } from 'lucide-react';
-import { MonthCalendarData } from '../types';
+import { AgendaItem, MonthCalendarData } from '../types';
 import { SPANISH_DAYS_SHORT } from '../utils/dateUtils';
 
 interface TwoMonthCalendarProps {
@@ -15,6 +15,7 @@ interface TwoMonthCalendarProps {
   isCustomOffset?: boolean;
   activeCanal?: string;
   onExportPDF?: () => void;
+  channelSummaryAgendas?: AgendaItem[];
 }
 
 export const TwoMonthCalendar: React.FC<TwoMonthCalendarProps> = ({
@@ -25,7 +26,50 @@ export const TwoMonthCalendar: React.FC<TwoMonthCalendarProps> = ({
   onSelectDate,
   activeCanal = 'Todos',
   onExportPDF,
+  channelSummaryAgendas = [],
 }) => {
+  const channelSummary = useMemo(() => {
+    let todosA = 0;
+    let todosL = 0;
+    let soloHA = 0;
+    let soloHL = 0;
+    let botA = 0;
+    let botL = 0;
+    let callA = 0;
+    let callL = 0;
+
+    channelSummaryAgendas.forEach(item => {
+      const isAsignado = (item.estado || '').toLowerCase().trim().includes('asig');
+      if (isAsignado) {
+        todosA += item.todos || 0;
+        soloHA += item.soloH || 0;
+        botA += item.bot || 0;
+        callA += item.call || 0;
+      } else {
+        todosL += item.todos || 0;
+        soloHL += item.soloH || 0;
+        botL += item.bot || 0;
+        callL += item.call || 0;
+      }
+    });
+
+    const totalA = todosA + soloHA + botA + callA;
+    const totalL = todosL + soloHL + botL + callL;
+
+    return {
+      todosA,
+      todosL,
+      soloHA,
+      soloHL,
+      botA,
+      botL,
+      callA,
+      callL,
+      totalA,
+      totalL,
+    };
+  }, [channelSummaryAgendas]);
+
   return (
     <div className="bg-white rounded-2xl border border-slate-200/90 shadow-sm p-3.5 sm:p-5 mb-5">
       
@@ -98,6 +142,53 @@ export const TwoMonthCalendar: React.FC<TwoMonthCalendarProps> = ({
               <span>Exportar PDF</span>
             </button>
           )}
+        </div>
+      </div>
+
+      {/* Totales por Canal con desglose A y L (igual que Detalle Consolidado de Agendas) */}
+      <div className="flex flex-wrap items-center gap-2.5 pb-3 mb-3.5 border-b border-slate-100 text-xs">
+        <span className="font-bold text-slate-600 uppercase tracking-wider">
+          Totales por Canal:
+        </span>
+
+        {/* Todos */}
+        <div className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-slate-50/80 border border-slate-200 shadow-2xs">
+          <span className="font-bold text-slate-700">Todos:</span>
+          <span className="font-bold text-amber-700">A: {channelSummary.todosA}</span>
+          <span className="text-slate-300">|</span>
+          <span className="font-bold text-emerald-700">L: {channelSummary.todosL}</span>
+        </div>
+
+        {/* Sólo H. */}
+        <div className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-slate-50/80 border border-slate-200 shadow-2xs">
+          <span className="font-bold text-slate-700">Sólo H.:</span>
+          <span className="font-bold text-amber-700">A: {channelSummary.soloHA}</span>
+          <span className="text-slate-300">|</span>
+          <span className="font-bold text-emerald-700">L: {channelSummary.soloHL}</span>
+        </div>
+
+        {/* Bot */}
+        <div className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-slate-50/80 border border-slate-200 shadow-2xs">
+          <span className="font-bold text-slate-700">Bot:</span>
+          <span className="font-bold text-amber-700">A: {channelSummary.botA}</span>
+          <span className="text-slate-300">|</span>
+          <span className="font-bold text-emerald-700">L: {channelSummary.botL}</span>
+        </div>
+
+        {/* Call */}
+        <div className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-slate-50/80 border border-slate-200 shadow-2xs">
+          <span className="font-bold text-slate-700">Call:</span>
+          <span className="font-bold text-amber-700">A: {channelSummary.callA}</span>
+          <span className="text-slate-300">|</span>
+          <span className="font-bold text-emerald-700">L: {channelSummary.callL}</span>
+        </div>
+
+        {/* Total General */}
+        <div className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-blue-50 border border-blue-200 text-blue-900 font-bold ml-auto shadow-2xs">
+          <span>Total:</span>
+          <span className="text-amber-700">A: {channelSummary.totalA}</span>
+          <span className="text-blue-300">|</span>
+          <span className="text-emerald-700">L: {channelSummary.totalL}</span>
         </div>
       </div>
 
