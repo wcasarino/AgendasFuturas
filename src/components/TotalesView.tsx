@@ -26,6 +26,8 @@ interface PieSlice {
   label: string;
   value: number;
   dailyAvg?: number;
+  asignados?: number;
+  libres?: number;
   color: string;
   dotClass: string;
   textClass: string;
@@ -115,11 +117,11 @@ const PieChartCard: React.FC<PieCardProps> = ({
   }, [slices, total]);
 
   const activeSlice = computedSlices.find(s => s.id === hoveredId) || null;
-  const size = featured ? 204 : 156;
+  const size = showDailyAvgInLegend ? 168 : featured ? 204 : 156;
   const cx = size / 2;
   const cy = size / 2;
-  const outerR = featured ? 86 : 64;
-  const innerR = featured ? 42 : 30;
+  const outerR = showDailyAvgInLegend ? 72 : featured ? 86 : 64;
+  const innerR = showDailyAvgInLegend ? 34 : featured ? 42 : 30;
 
   return (
     <div
@@ -165,7 +167,11 @@ const PieChartCard: React.FC<PieCardProps> = ({
       {/* Chart + Legend Body */}
       <div
         className={`flex flex-col ${
-          featured ? 'sm:flex-row sm:items-center' : 'xl:flex-row xl:items-center'
+          showDailyAvgInLegend
+            ? 'sm:flex-row lg:flex-col xl:flex-row sm:items-center lg:items-center'
+            : featured
+            ? 'sm:flex-row sm:items-center'
+            : 'xl:flex-row xl:items-center'
         } items-center gap-4 sm:gap-5 flex-1`}
       >
         {/* SVG Pie / Donut */}
@@ -267,12 +273,14 @@ const PieChartCard: React.FC<PieCardProps> = ({
         </div>
 
         {/* Structured Legend */}
-        <div className="w-full flex-1 space-y-1.5">
+        <div className={`w-full flex-1 space-y-1.5 ${showDailyAvgInLegend ? 'overflow-x-auto' : ''}`}>
           {showDailyAvgInLegend && (
-            <div className="grid grid-cols-[minmax(68px,1fr)_54px_58px_44px] items-center gap-1.5 px-2.5 pb-1 text-[10px] font-bold uppercase tracking-wider text-slate-400">
+            <div className="grid grid-cols-[minmax(62px,1fr)_48px_48px_56px_44px_38px] items-center gap-1.5 px-2.5 pb-1 text-[9.5px] font-bold uppercase tracking-wider text-slate-400 min-w-[324px]">
               <span>Canal</span>
               <span className="text-right">Prom/día</span>
               <span className="text-right">Total</span>
+              <span className="text-right text-amber-600/90">Asignados</span>
+              <span className="text-right text-emerald-600/90">Libres</span>
               <span className="text-right">%</span>
             </div>
           )}
@@ -284,13 +292,13 @@ const PieChartCard: React.FC<PieCardProps> = ({
                   key={slice.id}
                   onMouseEnter={() => setHoveredId(slice.id)}
                   onMouseLeave={() => setHoveredId(null)}
-                  className={`grid grid-cols-[minmax(68px,1fr)_54px_58px_44px] items-center gap-1.5 px-2.5 py-1.5 rounded-lg border transition-all cursor-default tabular-nums ${
+                  className={`grid grid-cols-[minmax(62px,1fr)_48px_48px_56px_44px_38px] items-center gap-1.5 px-2.5 py-1.5 rounded-lg border transition-all cursor-default tabular-nums min-w-[324px] ${
                     isHovered
                       ? `${slice.bgClass} border-slate-300 shadow-2xs`
                       : 'bg-slate-50/70 border-slate-100 hover:border-slate-200'
                   }`}
                 >
-                  <div className="flex items-center gap-2 min-w-0">
+                  <div className="flex items-center gap-1.5 min-w-0">
                     <span className={`w-2.5 h-2.5 rounded-full shrink-0 ${slice.dotClass}`} />
                     <span className="text-xs font-bold text-slate-700 truncate">
                       {slice.label}
@@ -309,7 +317,19 @@ const PieChartCard: React.FC<PieCardProps> = ({
                     {slice.value.toLocaleString('es-AR')}
                   </span>
                   <span
-                    className={`text-xs font-black px-1.5 py-0.5 rounded text-right justify-self-end ${slice.bgClass} ${slice.textClass}`}
+                    className="text-xs font-bold text-amber-700 text-right"
+                    title="Asignados"
+                  >
+                    {(slice.asignados ?? 0).toLocaleString('es-AR')}
+                  </span>
+                  <span
+                    className="text-xs font-bold text-emerald-700 text-right"
+                    title="Libres"
+                  >
+                    {(slice.libres ?? 0).toLocaleString('es-AR')}
+                  </span>
+                  <span
+                    className={`text-[11px] font-black px-1.5 py-0.5 rounded text-right justify-self-end ${slice.bgClass} ${slice.textClass}`}
                     title="Porcentaje"
                   >
                     {slice.pctText}
@@ -516,13 +536,15 @@ export const TotalesView: React.FC<TotalesViewProps> = ({
   const calcDailyAvg = (totalVal: number) =>
     uniqueDaysCount > 0 ? Math.round(totalVal / uniqueDaysCount) : 0;
 
-  // Pie Chart: Proporción por Canal (promedio diario redondeado, total y porcentaje)
+  // Pie Chart: Proporción por Canal (promedio diario redondeado, total, asignados, libres y porcentaje)
   const proportionSlices: PieSlice[] = [
     {
       id: 'soloH',
       label: 'Sólo H.',
       value: totalSoloH,
       dailyAvg: calcDailyAvg(totalSoloH),
+      asignados: channelTotals.soloHA,
+      libres: channelTotals.soloHL,
       color: '#2563eb',
       dotClass: 'bg-blue-600',
       textClass: 'text-blue-700',
@@ -533,6 +555,8 @@ export const TotalesView: React.FC<TotalesViewProps> = ({
       label: 'Bot',
       value: totalBot,
       dailyAvg: calcDailyAvg(totalBot),
+      asignados: channelTotals.botA,
+      libres: channelTotals.botL,
       color: '#7c3aed',
       dotClass: 'bg-violet-600',
       textClass: 'text-violet-700',
@@ -543,6 +567,8 @@ export const TotalesView: React.FC<TotalesViewProps> = ({
       label: 'Call',
       value: totalCall,
       dailyAvg: calcDailyAvg(totalCall),
+      asignados: channelTotals.callA,
+      libres: channelTotals.callL,
       color: '#0891b2',
       dotClass: 'bg-cyan-600',
       textClass: 'text-cyan-700',
@@ -553,6 +579,8 @@ export const TotalesView: React.FC<TotalesViewProps> = ({
       label: 'Todos',
       value: totalTodos,
       dailyAvg: calcDailyAvg(totalTodos),
+      asignados: channelTotals.todosA,
+      libres: channelTotals.todosL,
       color: '#475569',
       dotClass: 'bg-slate-600',
       textClass: 'text-slate-700',
@@ -748,6 +776,8 @@ export const TotalesView: React.FC<TotalesViewProps> = ({
           label: s.label,
           value: s.value,
           dailyAvg: s.dailyAvg,
+          asignados: s.asignados,
+          libres: s.libres,
           pctText: formatPct(s.value, total),
           color: s.color,
         })),

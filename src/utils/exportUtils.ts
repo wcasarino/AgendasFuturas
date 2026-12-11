@@ -539,6 +539,8 @@ export interface TotalesPDFSlice {
   label: string;
   value: number;
   dailyAvg?: number;
+  asignados?: number;
+  libres?: number;
   pctText: string;
   color: string;
 }
@@ -742,25 +744,30 @@ export function exportTotalesChartsToPDF(
 
     // Donut image
     const imgData = renderDonutToDataURL(chart.slices, chart.total);
-    const donutSize = featured ? 42 : 31;
-    const donutX = x + 5;
+    const donutSize = chart.showDailyAvg ? 35 : featured ? 42 : 31;
+    const donutX = x + 4;
     const donutY = y + 16 + (h - 18 - donutSize) / 2;
     if (imgData) {
       doc.addImage(imgData, 'PNG', donutX, donutY, donutSize, donutSize);
     }
 
     // Legend area
-    const legX = donutX + donutSize + 5;
+    const legX = donutX + donutSize + 4;
     const legW = x + w - 4 - legX;
     let legY = y + 18;
 
     if (chart.showDailyAvg) {
       doc.setFont('helvetica', 'bold');
-      doc.setFontSize(6.8);
+      doc.setFontSize(6.2);
       doc.setTextColor(148, 163, 184);
       doc.text('Canal', legX, legY);
-      doc.text('Prom/día', legX + legW * 0.48, legY, { align: 'right' });
-      doc.text('Total', legX + legW * 0.76, legY, { align: 'right' });
+      doc.text('Prom/d', legX + legW * 0.36, legY, { align: 'right' });
+      doc.text('Total', legX + legW * 0.52, legY, { align: 'right' });
+      doc.setTextColor(180, 83, 9);
+      doc.text('Asig.', legX + legW * 0.69, legY, { align: 'right' });
+      doc.setTextColor(4, 120, 87);
+      doc.text('Libres', legX + legW * 0.86, legY, { align: 'right' });
+      doc.setTextColor(148, 163, 184);
       doc.text('%', legX + legW, legY, { align: 'right' });
       legY += 4.5;
     } else {
@@ -778,16 +785,20 @@ export function exportTotalesChartsToPDF(
       doc.circle(legX + 1.2, legY - 0.8, 1.3, 'F');
 
       doc.setFont('helvetica', 'bold');
-      doc.setFontSize(featured ? 8 : 7.5);
+      doc.setFontSize(chart.showDailyAvg ? 7 : featured ? 8 : 7.5);
       doc.setTextColor(51, 65, 85);
-      doc.text(s.label, legX + 4, legY);
+      doc.text(s.label, legX + 3.8, legY);
 
       if (chart.showDailyAvg) {
         doc.setFont('helvetica', 'bold');
         doc.setTextColor(71, 85, 105);
-        doc.text((s.dailyAvg ?? 0).toLocaleString('es-AR'), legX + legW * 0.48, legY, { align: 'right' });
+        doc.text((s.dailyAvg ?? 0).toLocaleString('es-AR'), legX + legW * 0.36, legY, { align: 'right' });
         doc.setTextColor(r, g, b);
-        doc.text(s.value.toLocaleString('es-AR'), legX + legW * 0.76, legY, { align: 'right' });
+        doc.text(s.value.toLocaleString('es-AR'), legX + legW * 0.52, legY, { align: 'right' });
+        doc.setTextColor(180, 83, 9);
+        doc.text((s.asignados ?? 0).toLocaleString('es-AR'), legX + legW * 0.69, legY, { align: 'right' });
+        doc.setTextColor(4, 120, 87);
+        doc.text((s.libres ?? 0).toLocaleString('es-AR'), legX + legW * 0.86, legY, { align: 'right' });
         doc.setTextColor(15, 23, 42);
         doc.text(s.pctText, legX + legW, legY, { align: 'right' });
       } else {
