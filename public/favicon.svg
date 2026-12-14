@@ -1,0 +1,38 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" fill="none">
+  <defs>
+    <linearGradient id="bg-grad" x1="4" y1="4" x2="60" y2="60" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#059669" />
+      <stop offset="100%" stop-color="#0f766e" />
+    </linearGradient>
+    <linearGradient id="badge-grad" x1="36" y1="36" x2="58" y2="58" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#ffffff" />
+      <stop offset="100%" stop-color="#f8fafc" />
+    </linearGradient>
+  </defs>
+
+  <!-- Fondo redondeado institucional -->
+  <rect x="2" y="2" width="60" height="60" rx="15" fill="url(#bg-grad)" />
+
+  <!-- Anillas superiores de la agenda/calendario -->
+  <rect x="19" y="10" width="4.5" height="9" rx="2.25" fill="#ffffff" />
+  <rect x="36.5" y="10" width="4.5" height="9" rx="2.25" fill="#ffffff" />
+
+  <!-- Cuerpo del calendario de turnos -->
+  <rect x="11" y="14.5" width="38" height="36.5" rx="6" fill="#ffffff" />
+
+  <!-- Franja superior del calendario -->
+  <path d="M11 20.5C11 17.1863 13.6863 14.5 17 14.5H43C46.3137 14.5 49 17.1863 49 20.5V24.5H11V20.5Z" fill="#d1fae5" />
+
+  <!-- Grilla de turnos (Libres / Asignados) -->
+  <rect x="16" y="29" width="7" height="5.5" rx="1.5" fill="#10b981" />
+  <rect x="26.5" y="29" width="7" height="5.5" rx="1.5" fill="#cbd5e1" />
+  <rect x="37" y="29" width="7" height="5.5" rx="1.5" fill="#cbd5e1" />
+
+  <rect x="16" y="38" width="7" height="5.5" rx="1.5" fill="#cbd5e1" />
+  <rect x="26.5" y="38" width="7" height="5.5" rx="1.5" fill="#f59e0b" />
+
+  <!-- Insignia médica (Cruz roja médica) -->
+  <circle cx="46.5" cy="46.5" r="13.5" fill="url(#badge-grad)" stroke="#0f766e" stroke-width="2.5" />
+  <rect x="44" y="39" width="5" height="15" rx="1.5" fill="#e11d48" />
+  <rect x="39" y="44" width="15" height="5" rx="1.5" fill="#e11d48" />
+</svg>

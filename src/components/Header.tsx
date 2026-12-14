@@ -1,10 +1,65 @@
-import React from 'react';
+import React, { useId } from 'react';
 import {
-  Calendar,
   Download,
   RefreshCw,
 } from 'lucide-react';
 import { LecturaData } from '../types';
+
+const MedicalAgendaIcon: React.FC<{ className?: string }> = ({ className = 'w-11 h-11' }) => {
+  const uid = useId().replace(/:/g, '');
+  const bgId = `med-agenda-bg-${uid}`;
+  const badgeId = `med-agenda-badge-${uid}`;
+
+  return (
+    <svg
+      viewBox="0 0 64 64"
+      fill="none"
+      className={className}
+      role="img"
+      aria-label="Agendas de turnos médicos"
+    >
+      <defs>
+        <linearGradient id={bgId} x1="4" y1="4" x2="60" y2="60" gradientUnits="userSpaceOnUse">
+          <stop offset="0%" stopColor="#059669" />
+          <stop offset="100%" stopColor="#0f766e" />
+        </linearGradient>
+        <linearGradient id={badgeId} x1="36" y1="36" x2="58" y2="58" gradientUnits="userSpaceOnUse">
+          <stop offset="0%" stopColor="#ffffff" />
+          <stop offset="100%" stopColor="#f8fafc" />
+        </linearGradient>
+      </defs>
+
+      <rect x="2" y="2" width="60" height="60" rx="15" fill={`url(#${bgId})`} />
+
+      <rect x="19" y="10" width="4.5" height="9" rx="2.25" fill="#ffffff" />
+      <rect x="36.5" y="10" width="4.5" height="9" rx="2.25" fill="#ffffff" />
+
+      <rect x="11" y="14.5" width="38" height="36.5" rx="6" fill="#ffffff" />
+      <path
+        d="M11 20.5C11 17.1863 13.6863 14.5 17 14.5H43C46.3137 14.5 49 17.1863 49 20.5V24.5H11V20.5Z"
+        fill="#d1fae5"
+      />
+
+      <rect x="16" y="29" width="7" height="5.5" rx="1.5" fill="#10b981" />
+      <rect x="26.5" y="29" width="7" height="5.5" rx="1.5" fill="#cbd5e1" />
+      <rect x="37" y="29" width="7" height="5.5" rx="1.5" fill="#cbd5e1" />
+
+      <rect x="16" y="38" width="7" height="5.5" rx="1.5" fill="#cbd5e1" />
+      <rect x="26.5" y="38" width="7" height="5.5" rx="1.5" fill="#f59e0b" />
+
+      <circle
+        cx="46.5"
+        cy="46.5"
+        r="13.5"
+        fill={`url(#${badgeId})`}
+        stroke="#0f766e"
+        strokeWidth="2.5"
+      />
+      <rect x="44" y="39" width="5" height="15" rx="1.5" fill="#e11d48" />
+      <rect x="39" y="44" width="15" height="5" rx="1.5" fill="#e11d48" />
+    </svg>
+  );
+};
 
 interface HeaderProps {
   lectura: LecturaData;
@@ -44,16 +99,14 @@ export const Header: React.FC<HeaderProps> = ({
           
           {/* Left: Brand Icon (desktop/tablet) */}
           <div className="hidden md:flex items-center justify-self-start">
-            <div className="w-11 h-11 rounded-xl bg-gradient-to-br from-emerald-600 to-teal-700 flex items-center justify-center text-white shadow-md shadow-emerald-500/20 shrink-0">
-              <Calendar className="w-6 h-6" />
-            </div>
+            <MedicalAgendaIcon className="w-11 h-11 rounded-xl shadow-md shadow-emerald-500/20 shrink-0" />
           </div>
 
           {/* Center: Board Switcher + Developer Credit & Date */}
           <div className="flex flex-col items-center justify-self-center text-center">
             <div className="flex items-center justify-center gap-3">
-              <div className="md:hidden w-9 h-9 rounded-xl bg-gradient-to-br from-emerald-600 to-teal-700 flex items-center justify-center text-white shadow-md shadow-emerald-500/20 shrink-0">
-                <Calendar className="w-5 h-5" />
+              <div className="md:hidden shrink-0">
+                <MedicalAgendaIcon className="w-9 h-9 rounded-xl shadow-md shadow-emerald-500/20" />
               </div>
               <nav aria-label="Tableros" className="flex items-center justify-center gap-3 sm:gap-4 flex-wrap">
                 <button
